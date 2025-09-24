@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Division Calculator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Division Calculator</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="divisionForm">
+                            {% csrf_token %}
+                            <div class="form-group mb-3">
+                                <label for="dividend">Dividend:</label>
+                                <input type="number" class="form-control" id="dividend" name="dividend" required>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label for="divisor">Divisor:</label>
+                                <input type="number" class="form-control" id="divisor" name="divisor" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Calculate</button>
+                        </form>
+                        
+                        <div class="mt-4" id="result-container" style="display: none;">
+                            <div class="alert alert-success">
+                                Result: <span id="result"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4" id="error-container" style="display: none;">
+                            <div class="alert alert-danger">
+                                <span id="error-message"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+document.getElementById('divisionForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const dividend = document.getElementById('dividend').value;
+    const divisor = document.getElementById('divisor').value;
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    
+    fetch('/divide/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': csrfToken
+        },
+        body: `dividend=${dividend}&divisor=${divisor}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            document.getElementById('error-message').textContent = data.error;
+            document.getElementById('error-container').style.display = 'block';
+            document.getElementById('result-container').style.display = 'none';
+        } else {
+            document.getElementById('result').textContent = data.result;
+            document.getElementById('result-container').style.display = 'block';
+            document.getElementById('error-container').style.display = 'none';
+        }
+    })
+    .catch(error => {
+        document.getElementById('error-message').textContent = 'An error occurred';
+        document.getElementById('error-container').style.display = 'block';
+        document.getElementById('result-container').style.display = 'none';
+    });
+});
+</script>
+</body>
+</html>
